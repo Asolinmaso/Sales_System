@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Menu } from "lucide-react";
 
@@ -7,10 +8,25 @@ interface HeaderProps {
   onMenuClick?: () => void;
 }
 
-export default function Header({
-  onMenuClick,
-}: HeaderProps) {
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export default function Header({ onMenuClick }: HeaderProps) {
   const router = useRouter();
+
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
   async function handleLogout() {
     try {
@@ -31,7 +47,7 @@ export default function Header({
   return (
     <header className="h-[64px] bg-[#F7F8FC] border-b border-[#E5E7EB] flex items-center px-4 lg:px-10">
 
-      {/* Mobile Hamburger */}
+     
       <button
         onClick={onMenuClick}
         className="lg:hidden p-2 rounded-md hover:bg-gray-100"
@@ -39,7 +55,7 @@ export default function Header({
         <Menu size={24} />
       </button>
 
-      {/* Right Section */}
+     
       <div className="ml-auto flex items-center gap-4 lg:gap-8">
 
         <input
@@ -62,16 +78,16 @@ export default function Header({
         <div className="flex items-center gap-3">
 
           <div className="w-10 h-10 rounded-full bg-[#071B3B] text-white flex items-center justify-center text-xs font-semibold">
-            A
+            {user?.name?.charAt(0).toUpperCase() || "A"}
           </div>
 
           <div className="hidden md:block">
             <p className="text-[14px] font-semibold text-[#111827]">
-              Admin
+              {user?.name || "Admin"}
             </p>
 
             <p className="text-[11px] text-[#6B7280]">
-              Admin@manvian.com
+              {user?.email || "admin@manvian.com"}
             </p>
           </div>
 
